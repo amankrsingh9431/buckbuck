@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>BuckBuck Chat</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+/* BACKGROUND */
+body{
+    height:100vh;
+    background: linear-gradient(-45deg,#667eea,#764ba2,#43cea2,#185a9d);
+    background-size: 400% 400%;
+    animation: gradient 10s ease infinite;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+}
+
+@keyframes gradient{
+    0%{background-position:0% 50%}
+    50%{background-position:100% 50%}
+    100%{background-position:0% 50%}
+}
+
+/* FLOATING BLOBS */
+.blob{
+    position:absolute;
+    width:300px;
+    height:300px;
+    background:rgba(255,255,255,0.15);
+    border-radius:50%;
+    filter:blur(60px);
+    animation: float 12s infinite alternate;
+}
+
+.blob1{ top:-80px; left:-80px; }
+.blob2{ bottom:-80px; right:-80px; animation-delay:2s;}
+
+@keyframes float{
+    from{transform:translateY(0)}
+    to{transform:translateY(60px)}
+}
+
+/* LOGIN */
+#loginPage{
+    z-index:2;
+}
+
+.login-card{
+    width:330px;
+    padding:35px;
+    border-radius:20px;
+    background:rgba(255,255,255,0.2);
+    backdrop-filter:blur(12px);
+    text-align:center;
+    color:white;
+    box-shadow:0 25px 50px rgba(0,0,0,0.3);
+}
+
+.login-card h1{
+    font-size:32px;
+}
+
+.login-card p{
+    font-size:14px;
+    opacity:0.8;
+    margin-bottom:20px;
+}
+
+.login-card input{
+    width:100%;
+    padding:14px;
+    border-radius:12px;
+    border:none;
+    outline:none;
+    margin-bottom:15px;
+}
+
+.login-card button{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    background:#00e676;
+    font-weight:600;
+    cursor:pointer;
+}
+
+/* CHAT */
+#chatPage{
+    display:none;
+    width:400px;
+    height:650px;
+    background:rgba(255,255,255,0.95);
+    border-radius:25px;
+    overflow:hidden;
+    box-shadow:0 30px 60px rgba(0,0,0,0.35);
+    z-index:2;
+}
+
+/* HEADER */
+.chat-header{
+    padding:15px;
+    background:linear-gradient(135deg,#667eea,#764ba2);
+    color:white;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+}
+
+.chat-header span{
+    font-size:14px;
+    opacity:0.9;
+}
+
+.status{
+    width:10px;
+    height:10px;
+    background:#00e676;
+    border-radius:50%;
+}
+
+/* RANDOM BUTTON */
+.random-btn{
+    margin:10px;
+    padding:12px;
+    border:none;
+    border-radius:14px;
+    background:#00e676;
+    font-weight:600;
+    cursor:pointer;
+}
+
+/* CHAT BOX */
+#chatBox{
+    height:430px;
+    padding:15px;
+    background:#f5f7fb;
+    overflow-y:auto;
+}
+
+/* MESSAGE */
+.msg{
+    display:flex;
+    align-items:flex-end;
+    margin-bottom:12px;
+    animation: slide 0.25s ease;
+}
+
+@keyframes slide{
+    from{opacity:0; transform:translateY(10px)}
+    to{opacity:1; transform:translateY(0)}
+}
+
+.avatar{
+    width:34px;
+    height:34px;
+    border-radius:50%;
+    background:#667eea;
+    color:white;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:600;
+    margin-right:8px;
+}
+
+.me .avatar{ display:none; }
+
+.bubble{
+    max-width:70%;
+    padding:12px 16px;
+    border-radius:18px;
+    font-size:14px;
+}
+
+.me{
+    justify-content:flex-end;
+}
+
+.me .bubble{
+    background:#667eea;
+    color:white;
+    border-bottom-right-radius:6px;
+}
+
+.other .bubble{
+    background:white;
+    color:#333;
+    border-bottom-left-radius:6px;
+}
+
+/* INPUT */
+.input-area{
+    display:flex;
+    padding:12px;
+    border-top:1px solid #ddd;
+}
+
+.input-area input{
+    flex:1;
+    padding:12px;
+    border-radius:20px;
+    border:1px solid #ccc;
+    outline:none;
+}
+
+.input-area button{
+    margin-left:10px;
+    width:45px;
+    height:45px;
+    border:none;
+    border-radius:50%;
+    background:#667eea;
+    color:white;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+
+<!-- LOGIN -->
+<div id="loginPage">
+    <div class="login-card">
+        <h1>BuckBuck 🦆</h1>
+        <p>Talk to strangers. Instantly.</p>
+        <input id="username" placeholder="Your nickname">
+        <button onclick="login()">Start Chat</button>
+    </div>
+</div>
+
+<!-- CHAT -->
+<div id="chatPage">
+    <div class="chat-header">
+        <span id="welcome">BuckBuck</span>
+        <div class="status"></div>
+    </div>
+
+    <button class="random-btn" onclick="connectRandom()">🎲 Find Random Person</button>
+
+    <div id="chatBox"></div>
+
+    <div class="input-area">
+        <input id="message" placeholder="Type a message...">
+        <button onclick="sendMessage()">➤</button>
+    </div>
+</div>
+
+<script>
+let user="", stranger="";
+const users=["Alex","Riya","Sam","John","Priya","Rahul"];
+const chatBox=document.getElementById("chatBox");
+
+function login(){
+    user=document.getElementById("username").value;
+    if(!user) return alert("Enter name");
+    loginPage.style.display="none";
+    chatPage.style.display="block";
+    welcome.innerText="BuckBuck 🦆 | "+user;
+}
+
+function connectRandom(){
+    chatBox.innerHTML="";
+    stranger=users[Math.floor(Math.random()*users.length)];
+    systemMessage("Connected with "+stranger);
+}
+
+function sendMessage(){
+    const input=document.getElementById("message");
+    if(!input.value||!stranger) return;
+    addMessage(input.value,"me");
+    input.value="";
+    showTyping();
+    setTimeout(()=>{
+        hideTyping();
+        addMessage("Hey 👋","other");
+    },1200);
+}
+
+/* ENTER KEY SEND */
+document.addEventListener("keydown",e=>{
+    if(e.key==="Enter"&&document.activeElement.id==="message"){
+        sendMessage();
+    }
+});
+
+function addMessage(text,type){
+    const div=document.createElement("div");
+    div.className="msg "+type;
+    div.innerHTML= type==="other"
+        ? `<div class="avatar">${stranger[0]}</div><div class="bubble">${text}</div>`
+        : `<div class="bubble">${text}</div>`;
+    chatBox.appendChild(div);
+    chatBox.scrollTop=chatBox.scrollHeight;
+}
+
+function systemMessage(text){
+    const div=document.createElement("div");
+    div.style.textAlign="center";
+    div.style.fontSize="12px";
+    div.style.opacity="0.6";
+    div.style.margin="10px 0";
+    div.innerText=text;
+    chatBox.appendChild(div);
+}
+
+let typingDiv;
+function showTyping(){
+    typingDiv=document.createElement("div");
+    typingDiv.style.fontSize="12px";
+    typingDiv.style.opacity="0.6";
+    typingDiv.innerText=stranger+" is typing...";
+    chatBox.appendChild(typingDiv);
+    chatBox.scrollTop=chatBox.scrollHeight;
+}
+
+function hideTyping(){
+    if(typingDiv) typingDiv.remove();
+}
+</script>
+
+</body>
+</html>
